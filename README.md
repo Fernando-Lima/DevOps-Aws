@@ -8,29 +8,6 @@ Stack Tecnológica
 - **PHP 8.2-FPM** (Alpine) - Processamento PHP
 - **MySQL 8.0** - Banco de dados
 
-Arquitetura
-
-┌─────────────────────────────────────────┐
-│          Cliente (Navegador)            │
-└─────────────────┬───────────────────────┘
-│ HTTP (porta 80)
-↓
-┌─────────────────────────────────────────┐
-│         Container: Nginx                │
-│         (Servidor Web)                  │
-└─────────────────┬───────────────────────┘
-│ FastCGI (porta 9000)
-↓
-┌─────────────────────────────────────────┐
-│         Container: PHP-FPM              │
-│    (Processamento de requisições)       │
-└─────────────────┬───────────────────────┘
-│ MySQL (porta 3306)
-↓
-┌─────────────────────────────────────────┐
-│         Container: MySQL                │
-│         (Banco de Dados)                │
-
 ## Instalação
 
 ### Pré-requisitos
@@ -43,15 +20,8 @@ Arquitetura
 
 1. **Clone o repositório:**
 ```bash
-git clone https://github.com/SEU_USUARIO/devops-test-sci.git
-cd devops-test-sci
-```
-
-2. **Configure as variáveis de ambiente:**
-```bash
-cp .env.example .env
-nano .env
-# Edite as senhas com valores fortes
+git clone https://github.com/Fernando-Lima/DevOps-Aws.git
+cd devops-teste
 ```
 
 3. **Inicie os containers:**
@@ -90,26 +60,6 @@ docker-compose up -d
 - Senhas fortes
 - Limites de conexões
 - Timeouts configurados
-
-## Estrutura do Projeto
-
-devops-teste/
-├── docker-compose.yml       # Orquestração dos containers
-├── .env.example            # Template de variáveis de ambiente
-├── .gitignore             # Arquivos ignorados pelo Git
-├── README.md              # Documentação
-├── nginx/
-│   ├── default.conf       # Configuração do Nginx
-│   └── conf/
-│       └── rate-limit.conf # Rate limiting
-├── php/
-│   ├── index.php          # Aplicação principal
-│   └── config/
-│       └── php.ini        # Configuração do PHP
-└── mysql/
-├── init.sql           # Schema e dados iniciais
-└── config/
-└── my.cnf         # Configuração do MySQL
 
 ## Autor
 
