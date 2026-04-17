@@ -1,0 +1,58 @@
+server_tokens off;
+client_max_body_size 2M;
+client_body_timeout 10s;
+client_header_timeout 10s;
+send_timeout 10s;
+client_body_buffer_size 128k;
+client_header_buffer_size 1k;
+large_client_header_buffers 4 4k;
+
+server {
+    listen 80;
+    server_name localhost;
+    
+    root /var/www/html;
+    index index.php;
+
+    error_log  /var/log/nginx/error.log warn;
+    access_log /var/log/nginx/access.log;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-XSS-Protection "1; mode=block" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;" always;
+
+    location ~ /\. {
+        deny all;
+	return 404;
+    }
+
+
+    location ~ /\.env {
+        deny all;
+    }
+
+    if ($http_user_agent ~* (nmap|nikto|wikto|sqlmap|bsqlbf)) {
+        return 403;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+        limit_req zone=one burst=5 nodelay;
+    }
+
+    location ~ \.php$ {
+        try_files $uri =404;
+        fastcgi_split_path_info ^(.+\.php)(/.+)$;
+        fastcgi_pass php-fpm:9000;
+        fastcgi_index index.php;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        include fastcgi_params;
+        
+        fastcgi_connect_timeout 5s;
+        fastcgi_send_timeout 10s;
+        fastcgi_read_timeout 10s;
+    }
+}
+
+limit_req_zone $binary_remote_addr zone=one:10m rate=10r/s;
